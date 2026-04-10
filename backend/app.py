@@ -3,7 +3,8 @@ from flask_cors import CORS
 import os, sys
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-FRONTEND_DIR = os.path.abspath(os.path.join(BASE_DIR, "..", "frontend"))
+ROOT_DIR = os.path.abspath(os.path.join(BASE_DIR, ".."))
+FRONTEND_DIR = os.path.join(ROOT_DIR, "frontend")
 
 sys.path.insert(0, BASE_DIR)
 from model import collaborative_filtering, content_based, hybrid, SONGS, RATINGS
