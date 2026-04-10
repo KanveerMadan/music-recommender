@@ -62,8 +62,5 @@ def rate():
     return jsonify({"status": "ok"})
 
 if __name__ == "__main__":
-    print(f"\n🎵 Server starting...")
-    print(f"   Frontend: {FRONTEND_DIR}")
-    print(f"   index.html exists: {os.path.exists(os.path.join(FRONTEND_DIR, 'index.html'))}")
-    print(f"   Open: http://127.0.0.1:5000\n")
-    app.run(debug=True, port=5000)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port, debug=False)
