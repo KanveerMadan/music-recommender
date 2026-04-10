@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Music Recommender</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f0f4ff;
+    color: #1a1a2e;
+    min-height: 100vh;
+  }
+
+  header {
+    background: white;
+    padding: 18px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #e8eaf6;
+    box-shadow: 0 2px 12px rgba(99,102,241,0.07);
+  }
+
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, #6366f1, #a855f7);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .logo-text { font-size: 18px; font-weight: 700; color: #1a1a2e; }
+  .logo-sub { font-size: 12px; color: #6366f1; font-weight: 500; }
+
+  .hero {
+    background: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+    padding: 48px 40px 56px;
+    text-align: center;
+    color: white;
+  }
+  .hero h2 { font-size: 32px; font-weight: 700; margin-bottom: 8px; }
+  .hero p { font-size: 15px; opacity: 0.85; margin-bottom: 32px; }
+
+  .controls-card {
+    background: white;
+    border-radius: 16px;
+    padding: 20px 24px;
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: center;
+    box-shadow: 0 8px 32px rgba(99,102,241,0.15);
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .field label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #6366f1;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  select {
+    background: #f8f9ff;
+    border: 1.5px solid #e0e7ff;
+    color: #1a1a2e;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    outline: none;
+    cursor: pointer;
+    min-width: 140px;
+  }
+  select:focus { border-color: #6366f1; }
+
+  .btn {
+    background: linear-gradient(135deg, #6366f1, #a855f7);
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 11px 28px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(99,102,241,0.35);
+    transition: transform .15s, box-shadow .15s;
+    white-space: nowrap;
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(99,102,241,0.45); }
+  .btn:active { transform: translateY(0); }
+  .btn:disabled { background: #c7d2fe; box-shadow: none; cursor: not-allowed; }
+
+  .container { max-width: 1000px; margin: 0 auto; padding: 32px 24px; }
+
+  .status {
+    text-align: center;
+    font-size: 13px;
+    color: #818cf8;
+    margin-bottom: 20px;
+    font-weight: 500;
+    min-height: 20px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 6px;
+    background: white;
+    padding: 5px;
+    border-radius: 12px;
+    width: fit-content;
+    margin: 0 auto 28px;
+    box-shadow: 0 2px 8px rgba(99,102,241,0.08);
+  }
+  .tab {
+    padding: 8px 22px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    transition: all .2s;
+  }
+  .tab.active { background: linear-gradient(135deg, #6366f1, #a855f7); color: white; box-shadow: 0 3px 10px rgba(99,102,241,0.3); }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+  }
+
+  .card {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+    border: 1.5px solid #e8eaf6;
+    position: relative;
+    transition: transform .2s, box-shadow .2s;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #6366f1, #a855f7, #ec4899);
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(99,102,241,0.12); }
+
+  .rank {
+    position: absolute; top: 14px; right: 14px;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: #f0f4ff;
+    color: #6366f1;
+    font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .rank-1 { background: linear-gradient(135deg,#ffd700,#ffb300); color: white; }
+  .rank-2 { background: linear-gradient(135deg,#c0c0c0,#a8a8a8); color: white; }
+  .rank-3 { background: linear-gradient(135deg,#cd7f32,#b5651d); color: white; }
+
+  .song-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: linear-gradient(135deg, #e0e7ff, #ede9fe);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; margin-bottom: 12px;
+  }
+
+  .song-title { font-size: 15px; font-weight: 700; margin-bottom: 3px; color: #1a1a2e; }
+  .artist { font-size: 13px; color: #64748b; margin-bottom: 12px; }
+
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tag {
+    font-size: 11px; padding: 3px 9px; border-radius: 20px;
+    background: #f0f4ff; color: #6366f1; font-weight: 600;
+  }
+  .tag-score {
+    background: #fdf4ff; color: #a855f7;
+  }
+
+  .bar-wrap { height: 4px; background: #f0f4ff; border-radius: 4px; }
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #6366f1, #a855f7);
+    border-radius: 4px;
+    transition: width .6s cubic-bezier(.4,0,.2,1);
+  }
+
+  .similar-row {
+    display: flex; gap: 10px; margin-bottom: 24px;
+    flex-wrap: wrap; align-items: flex-end;
+  }
+  .similar-row .field label { color: #6366f1; }
+  input[type=text] {
+    background: white; border: 1.5px solid #e0e7ff;
+    color: #1a1a2e; padding: 10px 14px; border-radius: 10px;
+    font-size: 14px; outline: none; width: 260px;
+    font-weight: 500;
+  }
+  input[type=text]:focus { border-color: #6366f1; }
+
+  .empty {
+    text-align: center; padding: 64px;
+    color: #94a3b8; font-size: 14px;
+  }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .loading { text-align: center; padding: 64px; color: #818cf8; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🎵</div>
+    <div>
+      <div class="logo-text">MusicAI</div>
+      <div class="logo-sub">Powered by ML</div>
+    </div>
+  </div>
+  <div style="font-size:13px;color:#94a3b8;">8 users · 15 songs · 3 algorithms</div>
+</header>
+
+<div class="hero">
+  <h2>Discover Your Next Favorite Song</h2>
+  <p>Machine learning that learns your taste and finds music you'll love</p>
+  <div class="controls-card">
+    <div class="field">
+      <label>User</label>
+      <select id="userSelect">
+        <option>user_1</option><option>user_2</option><option>user_3</option>
+        <option>user_4</option><option>user_5</option><option>user_6</option>
+        <option>user_7</option><option>user_8</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Algorithm</label>
+      <select id="methodSelect">
+        <option value="hybrid">✨ Hybrid (best)</option>
+        <option value="cf">👥 Collaborative</option>
+        <option value="cb">🎧 Content-Based</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Results</label>
+      <select id="topN">
+        <option value="5">5 songs</option>
+        <option value="8">8 songs</option>
+        <option value="10">10 songs</option>
+      </select>
+    </div>
+    <button class="btn" onclick="fetchRecommendations()">Get Recommendations →</button>
+  </div>
+</div>
+
+<div class="container">
+  <p class="status" id="status"></p>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('foryou', this)">🎯 For You</button>
+    <button class="tab" onclick="switchTab('similar', this)">🔍 Similar Songs</button>
+  </div>
+
+  <div id="tab-foryou">
+    <div id="results">
+      <div class="empty">
+        <div class="empty-icon">🎵</div>
+        <div>Select a user and click Get Recommendations</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-similar" style="display:none">
+    <div class="similar-row">
+      <div class="field">
+        <label>Song name</label>
+        <input type="text" id="songInput" placeholder="e.g. Blinding Lights" />
+      </div>
+      <button class="btn" onclick="fetchSimilar()">Find Similar →</button>
+    </div>
+    <div id="similar-results">
+      <div class="empty">
+        <div class="empty-icon">🔍</div>
+        <div>Type a song name above</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API = "";
+  const icons = ["🎵","🎸","🎹","🎺","🎻","🥁","🎷","🎤"];
+
+  function switchTab(name, el) {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    el.classList.add("active");
+    document.getElementById("tab-foryou").style.display  = name === "foryou"  ? "" : "none";
+    document.getElementById("tab-similar").style.display = name === "similar" ? "" : "none";
+  }
+
+  function getScore(s) { return s.score ?? s.cf ?? s.cb ?? 0; }
+
+  function rankClass(i) {
+    if (i === 0) return "rank rank-1";
+    if (i === 1) return "rank rank-2";
+    if (i === 2) return "rank rank-3";
+    return "rank";
+  }
+
+  function renderCards(songs, containerId) {
+    const el = document.getElementById(containerId);
+    if (!songs.length) {
+      el.innerHTML = '<div class="empty"><div class="empty-icon">😕</div><div>No results found.</div></div>';
+      return;
+    }
+    const max = Math.max(...songs.map(getScore));
+    el.innerHTML = '<div class="cards">' + songs.map((s, i) => `
+      <div class="card">
+        <div class="${rankClass(i)}">${i+1}</div>
+        <div class="song-icon">${icons[i % icons.length]}</div>
+        <div class="song-title">${s.title}</div>
+        <div class="artist">${s.artist}</div>
+        <div class="tags">
+          <span class="tag">${s.genre}</span>
+          <span class="tag tag-score">${getScore(s).toFixed(2)}</span>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar-fill" style="width:${(getScore(s)/max*100).toFixed(0)}%"></div>
+        </div>
+      </div>`).join("") + "</div>";
+  }
+
+  async function fetchRecommendations() {
+    const user   = document.getElementById("userSelect").value;
+    const method = document.getElementById("methodSelect").value;
+    const n      = document.getElementById("topN").value;
+    const status = document.getElementById("status");
+
+    document.getElementById("results").innerHTML = '<div class="loading">✨ Finding songs for you...</div>';
+    status.textContent = "";
+
+    try {
+      const res  = await fetch(`${API}/api/recommend/${user}?method=${method}&n=${n}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      renderCards(data.recommendations, "results");
+      status.textContent = `Showing ${data.recommendations.length} recommendations for ${user} · ${method} algorithm`;
+    } catch (e) {
+      document.getElementById("results").innerHTML = `<div class="empty"><div class="empty-icon">⚠️</div><div>${e.message}</div></div>`;
+    }
+  }
+
+  async function fetchSimilar() {
+    const title = document.getElementById("songInput").value.trim();
+    if (!title) return;
+    document.getElementById("similar-results").innerHTML = '<div class="loading">🔍 Searching...</div>';
+    try {
+      const res  = await fetch(`${API}/api/similar/${encodeURIComponent(title)}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      renderCards(data.similar, "similar-results");
+    } catch (e) {
+      document.getElementById("similar-results").innerHTML = `<div class="empty"><div class="empty-icon">⚠️</div><div>${e.message}</div></div>`;
+    }
+  }
+
+  fetchRecommendations();
+</script>
+</body>
+</html>
